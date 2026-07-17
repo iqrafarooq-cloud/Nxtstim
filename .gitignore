@@ -9,5 +9,8 @@ artifacts/
 .DS_Store
 .claude/
 .vscode/
+.claude.md/
+.scripts/
+
 
 
