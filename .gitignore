@@ -9,8 +9,10 @@ artifacts/
 .DS_Store
 .claude/
 .vscode/
-.claude.md/
+.CLAUDE.md/
 .scripts/
+.cucumber.changepassword.tmp.js/
+
 
 
 
