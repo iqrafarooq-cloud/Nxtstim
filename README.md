@@ -1,4 +1,8 @@
 🛠️ NXTSTIM Automation Suite
+
+
+
+
 Welcome to the Nxtstim end-to-end automation test framework. This project utilizes a hybrid BDD architecture combining Cucumber (Gherkin) for human-readable business logic criteria with Playwright (JavaScript) and Page Object Models (POM) for high-speed, reliable browser orchestration.
 
 
