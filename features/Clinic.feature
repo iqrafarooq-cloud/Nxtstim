@@ -322,7 +322,14 @@ Feature: Clinic Management
     Then the clinic detail page should be displayed
     And all clinic detail sub-tabs should be visible
 
-  @clinics @positive @detail
+  @clinics @positive @detail @profile
+  Scenario: Clinic Profile tab shows the clinic information and an Edit action
+    When the admin opens the details of the first clinic
+    And the admin opens the "Clinic Profile" detail tab
+    Then the clinic profile should show the clinic information
+    And an Edit action should be available
+
+  @clinics @positive @detail @supervisor @nurses
   Scenario: Supervisor and Nurses tabs render listing controls
     When the admin opens the details of the first clinic
     And the admin opens the "Supervisor" detail tab
@@ -330,19 +337,39 @@ Feature: Clinic Management
     When the admin opens the "Nurses" detail tab
     Then the listing should show sort and export controls
 
-  @clinics @positive @detail @supervisor @nurses
-  Scenario: A brand-new clinic shows empty Supervisor and Nurses listings
+  @clinics @positive @detail @patient-tags
+  Scenario: Patient Tags tab renders its listing and Add control
+    When the admin opens the details of the first clinic
+    And the admin opens the "Patient Tags" detail tab
+    Then the Patient Tags listing should show its controls
+
+  @clinics @positive @detail @file-vault
+  Scenario: File Vault tab renders its listing and Upload control
+    When the admin opens the details of the first clinic
+    And the admin opens the "File Vault" detail tab
+    Then the File Vault listing should show its controls
+
+  @clinics @positive @detail @supervisor @nurses @patient-tags @file-vault
+  Scenario: A brand-new clinic shows empty Supervisor, Nurses, Patient Tags and File Vault listings
     Given the admin has a reusable test clinic open
     When the admin opens the "Supervisor" detail tab
     Then the "Supervisor" listing should show an empty state
     When the admin opens the "Nurses" detail tab
     Then the "Nurses" listing should show an empty state
+    When the admin opens the "Patient Tags" detail tab
+    Then the "Patient Tags" listing should show an empty state
+    When the admin opens the "File Vault" detail tab
+    Then the "File Vault" listing should show an empty state
 
   @clinics @positive @detail @billing
-  Scenario: Billing tab shows financial, tax and subscription details with inner tabs
+  Scenario: Billing tab shows its inner tabs, financial, tax and subscription details
     When the admin opens the details of the first clinic
     And the admin opens the "Billing" detail tab
     Then the billing inner tabs should be visible
+    And the billing inner tab "Billing Information" should be visible
+    And the billing inner tab "Payments" should be visible
+    And the billing inner tab "Invoices" should be visible
+    And the billing inner tab "Credit Log" should be visible
     And the billing details should show "Subscription Plan"
     And the billing details should show "Tax Status"
 

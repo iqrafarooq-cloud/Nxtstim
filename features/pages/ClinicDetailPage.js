@@ -388,6 +388,11 @@ class ClinicDetailPage extends BasePage {
     return true;
   }
 
+  /** Whether a single named Billing inner tab is present (they are role="tab"). */
+  async isBillingInnerTabVisible(name) {
+    return await this.isVisible(this.page.locator(this.selectors.tab(name)).first());
+  }
+
   // ---- Generic listing helpers (Supervisor / Nurses) ----
   async isEmptyStateVisible() {
     return await this.isVisible(this.page.locator(this.selectors.emptyState).first());
@@ -398,6 +403,36 @@ class ClinicDetailPage extends BasePage {
       (await this.isVisible(this.page.locator(this.selectors.sortByButton).first())) &&
       (await this.isVisible(this.page.locator(this.selectors.exportCsvButton).first()))
     );
+  }
+
+  // ---- Tab-specific controls ----
+  // Patient Tags and File Vault are listing tabs too, but they do NOT expose an
+  // "Export CSV" button (verified live). Their distinguishing control is the
+  // primary action button ("Add New Patient Tag" / "Upload File"), alongside a
+  // Sort By control — so they get their own assertions rather than reusing
+  // hasListingControls().
+  async hasPatientTagsControls() {
+    return (
+      (await this.isVisible(this.page.locator(this.selectors.sortByButton).first())) &&
+      (await this.isVisible(this.page.locator(this.selectors.addPatientTagButton).first()))
+    );
+  }
+
+  async hasFileVaultControls() {
+    return (
+      (await this.isVisible(this.page.locator(this.selectors.sortByButton).first())) &&
+      (await this.isVisible(this.page.locator(this.selectors.uploadFileButton).first()))
+    );
+  }
+
+  /** Clinic Profile is a read-only info tab (Clinic Info / Contact Info / Location). */
+  async hasClinicProfileInfo() {
+    const t = await this.getHeaderText();
+    return /Clinic Info/i.test(t) && /Contact Info/i.test(t) && /Location/i.test(t);
+  }
+
+  async isEditActionVisible() {
+    return await this.isVisible(this.page.locator(this.selectors.editButton).first());
   }
 
   async waitForToast(matcher, timeout = 8000) {

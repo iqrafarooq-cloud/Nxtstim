@@ -141,9 +141,12 @@ class ClinicsPage extends BasePage {
         await this.page.waitForTimeout(1000); // debounce + refetch
       }
     } catch { /* search box not ready; ignore */ }
-    // The Sort By selection also persists per account — force the app default
-    // (ID: Desc) so a sort left by one scenario never leaks into the next.
-    await this.resetSort();
+    // NOTE: We deliberately do NOT reset the Sort By selection here. Opening the
+    // Sort By menu on every scenario (via the shared Background) is an unnecessary
+    // UI action for the ~90% of scenarios that don't care about order. The @sort
+    // scenarios set their own order explicitly and each ends back on the app
+    // default (ID: Desc), so no sort state leaks into order-agnostic scenarios.
+    // Scenarios that DO need a known baseline call resetSort() themselves.
     await this.waitForRows();
   }
 

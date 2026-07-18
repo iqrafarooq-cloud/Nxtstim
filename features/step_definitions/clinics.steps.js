@@ -90,8 +90,8 @@ async function report(world, title, lines) {
 // Helpers
 function adminCreds() {
   return {
-    email: process.env.TEST_USER_EMAIL || process.env.BASE_EMAIL,
-    password: process.env.TEST_USER_PASSWORD || process.env.BASE_PASSWORD
+    email: process.env.BASE_EMAIL || process.env.TEST_USER_EMAIL,
+    password: process.env.BASE_PASSWORD || process.env.TEST_USER_PASSWORD
   };
 }
 
@@ -99,7 +99,7 @@ async function loginAsAdmin(world) {
   const { email, password } = adminCreds();
   if (!email || !password) {
     throw new Error(
-      'Admin credentials missing. Set TEST_USER_EMAIL/TEST_USER_PASSWORD (or BASE_EMAIL/BASE_PASSWORD) in .env'
+      'Admin credentials missing. Set BASE_EMAIL/BASE_PASSWORD (or TEST_USER_EMAIL/TEST_USER_PASSWORD) in .env'
     );
   }
   await world.pages.login.open();
@@ -1029,12 +1029,32 @@ Then('the billing inner tabs should be visible', async function () {
   expect(await this.pages.clinicDetail.areBillingInnerTabsVisible()).toBeTruthy();
 });
 
+Then('the billing inner tab {string} should be visible', async function (name) {
+  expect(await this.pages.clinicDetail.isBillingInnerTabVisible(name)).toBeTruthy();
+});
+
 Then('the billing details should show {string}', async function (label) {
   expect(await this.pages.clinicDetail.billingInfoContains(label)).toBeTruthy();
 });
 
 Then('the {string} listing should show an empty state', async function (_tab) {
   expect(await this.pages.clinicDetail.isEmptyStateVisible()).toBeTruthy();
+});
+
+Then('the clinic profile should show the clinic information', async function () {
+  expect(await this.pages.clinicDetail.hasClinicProfileInfo()).toBeTruthy();
+});
+
+Then('an Edit action should be available', async function () {
+  expect(await this.pages.clinicDetail.isEditActionVisible()).toBeTruthy();
+});
+
+Then('the Patient Tags listing should show its controls', async function () {
+  expect(await this.pages.clinicDetail.hasPatientTagsControls()).toBeTruthy();
+});
+
+Then('the File Vault listing should show its controls', async function () {
+  expect(await this.pages.clinicDetail.hasFileVaultControls()).toBeTruthy();
 });
 
 // --- Billing edit validation / persistence ---

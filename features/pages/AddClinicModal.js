@@ -54,14 +54,18 @@ class AddClinicModal extends BasePage {
       // text. `nextButton` and `submitButton` are therefore the same node.
       confirmButton: 'button.add-clinic-modal-confirm-button',
       nextButton: 'button.add-clinic-modal-confirm-button, button:has-text("Next")',
-      backButton: 'button:has-text("Back")',
       submitButton: 'button.add-clinic-modal-confirm-button'
     };
 
     this.nextButton = page.locator(this.selectors.confirmButton).first();
-    this.backButton = page.locator(this.selectors.backButton).first();
     this.submitButton = page.locator(this.selectors.confirmButton).first();
   }
+
+  // Left-side step navigator labels, in order. The wizard has NO "Back"
+  // button — the only way to return to an earlier step is to click its entry
+  // in the side stepper (`.add-clinic-step-container`, whose title carries
+  // `cursor: pointer`). Verified live against the preview build.
+  static STEP_LABELS = ['Clinic Profile', 'Billing Details', 'Shipping Details'];
 
   // ---- Presence / step helpers ----
   async waitForOpen() {
@@ -117,9 +121,25 @@ class AddClinicModal extends BasePage {
     await this.page.waitForTimeout(600);
   }
 
-  async clickBack() {
-    await this.backButton.click();
+  /**
+   * Clicks a step in the left-side step navigator by its label. This is the
+   * ONLY back-navigation the wizard offers — there is no "Back" button.
+   */
+  async goToStep(label) {
+    const step = this.page
+      .locator(
+        `.add-clinic-step-container:has(.add-clinic-step-title-container-title:text-is("${label}"))`
+      )
+      .first();
+    await step.click();
     await this.page.waitForTimeout(600);
+  }
+
+  /** Returns to the immediately previous step via the side stepper. */
+  async clickBack() {
+    const current = await this.getCurrentStep();
+    const target = AddClinicModal.STEP_LABELS[(current || 2) - 2];
+    await this.goToStep(target);
   }
 
   /** The wizard has no Cancel/X control; Escape dismisses it (no confirm). */
