@@ -16,6 +16,20 @@ When('the user enters password {string}', async function (password) {
   await this.pages.login.enterPassword(password);
 });
 
+// Base-account login — credentials come from .env (BASE_EMAIL / BASE_PASSWORD),
+// never hardcoded in the feature file. hooks.js loadDotenv() populates these.
+When('the user enters the base account email', async function () {
+  const email = process.env.BASE_EMAIL;
+  expect(email, 'BASE_EMAIL must be set in .env').toBeTruthy();
+  await this.pages.login.enterEmail(email);
+});
+
+When('the user enters the base account password', async function () {
+  const password = process.env.BASE_PASSWORD;
+  expect(password, 'BASE_PASSWORD must be set in .env').toBeTruthy();
+  await this.pages.login.enterPassword(password);
+});
+
 When('the user enters an email of length {int}', async function (length) {
   const local = 'a'.repeat(Math.max(1, length - '@bytecorp.io'.length));
   const longEmail = `${local}@bytecorp.io`.slice(0, length);
@@ -217,6 +231,10 @@ Then('the {string} link should point to a Terms of Service URL', async function 
 
 // WHEN / THEN — Logout flow
 When('the user opens the profile menu', async function () {
+  // Let the heavy Monitoring dashboard settle before driving the menu — a late
+  // re-render can otherwise close the freshly opened menu before the logout
+  // item is clicked (mirrors the MFA suite's waitForReady pattern).
+  await this.pages.dashboard.waitForReady().catch(() => {});
   await this.pages.dashboard.openProfileMenu();
 });
 

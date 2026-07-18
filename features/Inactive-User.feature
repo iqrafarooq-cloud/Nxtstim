@@ -1,14 +1,10 @@
 
-
 Feature: Inactive User Authentication
-
   As an authorized administrator
   I want to deactivate users
   So that inactive users cannot log into the application until they are reactivated.
-
   Background:
     Given the admin is logged in to the user management portal
-
   @smoke @critical @e2e
   Scenario: Admin deactivates a newly activated user and the inactive user cannot log in
     When the admin creates a new user with a unique email

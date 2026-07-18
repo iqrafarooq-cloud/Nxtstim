@@ -6,8 +6,10 @@ const mfaSecretStore = require('../support/mfaSecretStore');
 
 const DEFAULT_EMAIL_WAIT_MS = 90_000;
 const SLOW_STEP = { timeout: 180_000 };
-const DEFAULT_QA_USER_EMAIL = process.env.TEST_USER_EMAIL || 'adminuser@iqra.anonaddy.com';
-const DEFAULT_QA_USER_PASSWORD = process.env.TEST_USER_PASSWORD || 'StrongPass123!';
+// Credentials come from .env only (never hardcoded). hooks.js loadDotenv()
+// populates these before any step runs.
+const DEFAULT_QA_USER_EMAIL = process.env.TEST_USER_EMAIL;
+const DEFAULT_QA_USER_PASSWORD = process.env.TEST_USER_PASSWORD;
 
 // Dedicated account for the MFA rate-limit scenario. The throttle is per
 // account/IP over a 15-minute window, so isolating it from the shared QA account

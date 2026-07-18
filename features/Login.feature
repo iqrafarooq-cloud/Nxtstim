@@ -27,13 +27,13 @@ Feature: User Authentication - Login
   @negative
   Scenario: Login button is disabled when fields are incomplete
     Then the login button should be disabled
-    When the user enters email "executiveadmin@iqra.anonaddy.com"
+    When the user enters the base account email
     Then the login button should be disabled
 
   @positive
   Scenario: Login button becomes enabled when both fields are filled
-    When the user enters email "executiveadmin@iqra.anonaddy.com"
-    And the user enters password "StrongPass123!"
+    When the user enters the base account email
+    And the user enters the base account password
     Then the login button should be enabled
 
   # Empty Field Validation
@@ -80,8 +80,8 @@ Feature: User Authentication - Login
   # Successful Login
   @positive @e2e
   Scenario: Successful login redirects user to dashboard
-    When the user enters email "executiveadmin@iqra.anonaddy.com"
-    And the user enters password "StrongPass1234!"
+    When the user enters the base account email
+    And the user enters the base account password
     And the user clicks the login button
     Then the user should be redirected away from the login page
     And the user should see the dashboard or home page
@@ -131,7 +131,7 @@ Feature: User Authentication - Login
 
   @edge @negative
   Scenario: Password is case sensitive
-    When the user enters email "executiveadmin@iqra.anonaddy.com"
+    When the user enters the base account email
     And the user enters password "STRONGPASS123!"
     And the user clicks the login button
     Then an error message should be displayed
@@ -139,8 +139,8 @@ Feature: User Authentication - Login
   # Logout Flow
   @positive @e2e
   Scenario: User can log out successfully
-    When the user enters email "executiveadmin@iqra.anonaddy.com"
-    And the user enters password "StrongPass123!"
+    When the user enters the base account email
+    And the user enters the base account password
     And the user clicks the login button
     And the user opens the profile menu
     And the user clicks the logout option
