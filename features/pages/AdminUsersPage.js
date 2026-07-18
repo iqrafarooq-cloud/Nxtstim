@@ -562,6 +562,69 @@ class AdminUsersPage extends BasePage {
     return text;
   }
 
+  // ---- Row actions: account recovery (self-healing hook) ------------------
+  //
+  // Live layout verified 2026-07-18: on the Suspended tab a row's 3-dot menu
+  // exposes a single item "Reactivate Account"; on the Pending tab it exposes
+  // "Resend Email". Both send an email carrying a reset link and (for Suspended)
+  // move the user to Pending. The row is located by numeric User ID when known
+  // (the search box is User-ID-only), otherwise by matching the email text on
+  // the currently-visible page (the Suspended tab is small — one page).
+
+  /** Locate a row by User ID (preferred) or by any text (e.g. email). */
+  rowFor({ userId, text }) {
+    return userId ? this.rowContaining(userId) : this.rowContaining(text);
+  }
+
+  /** Open a row's 3-dot menu, matching the row by User ID or text. */
+  async openRowActionsFor({ userId, text }) {
+    if (userId) await this.searchByUserId(userId);
+    const row = this.rowFor({ userId, text });
+    await row.waitFor({ state: 'visible', timeout: 15000 });
+    const btn = row
+      .locator('[role="gridcell"]:last-child button, td:last-child button')
+      .first();
+    await btn.waitFor({ state: 'visible', timeout: 5000 });
+    await btn.click();
+    await this.page.getByRole('menuitem').first().waitFor({ state: 'visible', timeout: 5000 });
+  }
+
+  /**
+   * Suspended tab → row 3-dot → "Reactivate Account". Returns the success-toast
+   * text ("Email Sent Successfully") if captured. Moves the user to Pending and
+   * sends the "Account Reactivation" email.
+   */
+  async reactivateSuspendedUser({ userId, email }) {
+    await this.openStatusTab('Suspended');
+    await this.openRowActionsFor({ userId, text: email });
+    await this.page.getByRole('menuitem', { name: /Reactivate Account/i }).first().click();
+    return await this.captureRecoveryToast();
+  }
+
+  /**
+   * Pending tab → row 3-dot → "Resend Email". Returns the success-toast text if
+   * captured. Sends the "Action Required: Reset Your NXTSTIM Password" email.
+   */
+  async resendPendingEmail({ userId, email }) {
+    await this.openStatusTab('Pending');
+    await this.openRowActionsFor({ userId, text: email });
+    await this.page.getByRole('menuitem', { name: /Resend Email/i }).first().click();
+    return await this.captureRecoveryToast();
+  }
+
+  /** Read the transient success toast raised by a recovery action ('' if missed). */
+  async captureRecoveryToast() {
+    const toast = this.page
+      .locator('.notistack-MuiContent, .MuiAlert-message, [role="alert"], [role="status"], [data-testid="success-toast"]')
+      .first();
+    try {
+      await toast.waitFor({ state: 'visible', timeout: 6000 });
+      return ((await toast.textContent()) || '').trim();
+    } catch {
+      return '';
+    }
+  }
+
   /** Open the Mark-as-Inactive confirmation but back out via Cancel. */
   async cancelMarkUserInactive(userId) {
     await this.openRowActionsById(userId);

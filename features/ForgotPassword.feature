@@ -9,7 +9,7 @@ Feature: Forgot Password via emailed reset link
   Background:
     Given the user is on the login page
 
-  @e2e-backend @positive @e2e
+  @e2e-backend @positive @e2e @requires-active-account
   Scenario: Reset the password using the link from the reset email
     Given the user opens the forgot password page
     When the user submits a password reset request for the account
@@ -21,7 +21,7 @@ Feature: Forgot Password via emailed reset link
     Then the password reset should be successful
     And the new password should be accepted for the account
 
-  @positive @e2e
+  @positive @e2e @requires-active-account
   Scenario: Reset the password end-to-end and log in with the new password via the UI
     Given the user opens the forgot password page
     When the user submits a password reset request for the account
@@ -57,7 +57,7 @@ Feature: Forgot Password via emailed reset link
     When the user opens a reset link with an invalid token
     Then the reset link should be rejected as invalid or expired
 
-  @negative
+  @negative @requires-active-account
   Scenario: A previously used password reset link cannot be reused
     Given the user opens the forgot password page
     When the user submits a password reset request for the account
@@ -70,7 +70,7 @@ Feature: Forgot Password via emailed reset link
     When the user opens the same reset link again
     Then the reset link should be rejected as invalid or expired
 
-  @negative @e2e
+  @negative @e2e @requires-active-account
   Scenario: Resend locks the account with a suspended notice after the maximum reset attempts
     Given the user opens the forgot password page
     When the user submits a password reset request for the account

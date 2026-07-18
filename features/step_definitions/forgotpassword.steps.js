@@ -119,12 +119,15 @@ Then('the password reset should be successful', SLOW_STEP, async function () {
   }
   expect(success || onLogin,
     'Expected a success confirmation or a redirect to the login page after reset').toBeTruthy();
-  // Persist the rotation so the account stays usable (and the MFA suite, which
-  // reads these same vars, stays consistent).
+  // Persist the rotation so the account stays usable across steps/runs. Only
+  // rotate TEST_USER_PASSWORD — this is the forgot-password account. Do NOT
+  // touch BASE_PASSWORD: BASE_EMAIL (adminuser+1) is a SEPARATE admin account
+  // used as the self-healing actor, and overwriting its password here would
+  // lock the healer out of the admin login. (They used to be the same account,
+  // which is why this once rotated both.)
   const fresh = fw(this).newPassword;
   if (fresh) {
     pwStore.updateEnvVar('TEST_USER_PASSWORD', fresh);
-    pwStore.updateEnvVar('BASE_PASSWORD', fresh);
   }
 });
 

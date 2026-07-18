@@ -1,5 +1,5 @@
 
-@authorization
+@authorization @requires-active-account
 Feature: Change Password from Settings
   As a logged-in portal user, I want to change my password
   So that I can maintain account security.

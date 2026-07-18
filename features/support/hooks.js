@@ -49,6 +49,34 @@ Before(async function () {
   this.createdUsers = new Set();
 });
 
+// Self-healing: before any scenario tagged @requires-active-account, make sure
+// the suite's configured test account is Active — recovering it via the admin
+// reactivation flow if it is Suspended/Pending (see accountHealer.js). The
+// account is chosen from the feature the scenario lives in, so the same tag
+// works for Change Password and Forgot Password without per-step duplication.
+// Generous timeout: recovery does real email round-trips (reactivate → email →
+// set password). It no-ops quickly when the account is already Active.
+const accountHealer = require('./accountHealer');
+
+function accountKeyForScenario(scenario) {
+  const uri = (scenario && scenario.pickle && scenario.pickle.uri) || '';
+  if (/ChangePassword/i.test(uri)) return 'change-password';
+  if (/ForgotPassword/i.test(uri)) return 'forgot-password';
+  return null;
+}
+
+Before({ tags: '@requires-active-account', timeout: 240 * 1000 }, async function (scenario) {
+  const accountKey = accountKeyForScenario(scenario);
+  if (!accountKey) {
+    console.log(
+      `[account-healer] no account mapping for "${scenario.pickle?.uri}" — ` +
+      'skipping self-heal (add a mapping in hooks.js accountKeyForScenario).'
+    );
+    return;
+  }
+  await accountHealer.ensureActive(this, accountKey);
+});
+
 After(async function (scenario) {
   if (scenario.result?.status === Status.FAILED) {
     const dir = path.resolve(process.cwd(), 'reports', 'screenshots');

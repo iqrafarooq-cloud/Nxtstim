@@ -152,7 +152,17 @@ function extractResetLink(body) {
 }
 
 function extractReactivationLink(body) {
-  return findLinkByKeywords(body, ['reactivate', 'reactivation', 'activation']);
+  // QP-decode first so soft line breaks don't split a long URL.
+  const decoded = qpDecode(body || '');
+  const direct = findLinkByKeywords(decoded, ['reactivate', 'reactivation', 'activation']);
+  if (direct) return direct;
+  // Live QA reality (verified 2026-07-18): the "Account Reactivation" email's
+  // actionable CTA has NO "reactivate" keyword in its URL — it's a SendGrid
+  // click-tracking link (url*.nxtstim.com/ls/click?...) that redirects to
+  // /reset-password?key=<token>. Same fallback as extractResetLink so the
+  // type-driven helper (getActionableFromEmail(..,'account reactivation')) works.
+  const links = extractLinks(decoded);
+  return links.find((u) => /\/ls\/click\b/i.test(u) && /nxtstim/i.test(u)) || null;
 }
 
 // ---- OTP extraction ------------------------------------------------------
