@@ -12,6 +12,7 @@ artifacts/
 .CLAUDE.md/
 .scripts/
 .cucumber.changepassword.tmp.js/
+.user.json/
 
 
 
