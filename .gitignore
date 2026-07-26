@@ -17,3 +17,6 @@ artifacts/
 
 
 
+
+# Local static-asset cache (see features/support/assetCache.js)
+.cache/

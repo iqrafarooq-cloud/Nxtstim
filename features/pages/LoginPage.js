@@ -133,10 +133,16 @@ class LoginPage extends BasePage {
     }
   }
 
+  /**
+   * The form cannot paint until the SPA bundle arrives, and on a cold cache that
+   * is a ~26s download from the preview environment (2.34 MB at ~90 KB/s). The
+   * first field therefore gets a budget that covers the download; once React has
+   * mounted, the other two are already in the same paint.
+   */
   async waitForLoaded() {
-    await this.emailInput.waitFor({ state: 'visible', timeout: 15000 });
-    await this.passwordInput.waitFor({ state: 'visible', timeout: 15000 });
-    await this.loginButton.waitFor({ state: 'visible', timeout: 15000 });
+    await this.emailInput.waitFor({ state: 'visible', timeout: 60000 });
+    await this.passwordInput.waitFor({ state: 'visible', timeout: 10000 });
+    await this.loginButton.waitFor({ state: 'visible', timeout: 10000 });
   }
 
   async enterEmail(email) {

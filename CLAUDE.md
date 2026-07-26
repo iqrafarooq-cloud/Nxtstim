@@ -45,6 +45,23 @@ data-testid → ARIA role / name → semantic HTML (input[type=...]) → MUI/not
 
 This is deliberate: the app under test is a Material-UI + notistack frontend with few `data-testid` hooks today. The layered selectors let the suite tolerate small DOM changes and survive partial test-id rollout. When extending a Page Object, follow the same pattern — prepend a `data-testid` candidate even if the current build doesn't expose one yet, so the suite auto-upgrades when the app team adds them.
 
+### RBAC verification (`features/UserManagement/RBAC-verification.feature`)
+
+The RBAC suite is spec-driven rather than assertion-by-hand:
+
+- **`features/support/rbacMatrix.js`** is the two spreadsheets in `Files/` (NXT-1362) transcribed as data — one entry per sheet row × 12 role columns — plus a `CHECKS` table naming the live affordance that proves each permission (a button, a tab, a row-menu item, a report card…). It also owns `verdictFor()`, which turns "sheet value + observation" into pass / fail / pending. Values keep the sheet's qualifiers (`view-only`, `own-only`, `clinic-only`, `no-timer`…) because several change *what the UI must show*, not just whether it shows.
+- **`features/pages/PermissionsPage.js`** is a pure observer: it reads what the currently logged-in role can see and do (sidebar, `/users` rows + Add-User role options + row menus + user-detail tabs, `/clinics` and clinic detail, `/patients` and the patient record, `/reports` cards, `/invoices`, and the patient Notes drawer) and never mutates. Surfaces are cached per scenario.
+- **`features/step_definitions/rbac.steps.js`** drives the lifecycle (add → invitation email → Active → 4 reset requests → Suspended → admin ⋮ "Reactivate Account" → Pending → reset link → Active) and then the permission sweep. It writes its state into `world.uu`, the same scratch object `user.steps.js` uses, so those existing steps compose instead of being reimplemented.
+
+Things that will bite you when extending it:
+
+- **Mismatches are collected, not thrown per section.** Each section step banks its findings and the final step (`the RBAC verification should report no permission mismatches`) fails the scenario, so one run reports every deviation instead of stopping at the first screen.
+- **Read only VISIBLE controls.** MUI keeps the panels of previously-visited tabs mounted, so an unfiltered button read returns another tab's controls and over-reports permissions. Same for `[role="menuitem"]`: closed menus linger, so menu items are read from the one visible popover.
+- **Wait for grids, and tell "no permission" from "no data".** This preview host paints grids unevenly (1.5s to 8s+); a still-loading grid reads as zero rows, which looks like "this role sees nothing". `waitForGrid()` settles on rows *or* the empty-state overlay, and read access counts as proven when the screen renders at all.
+- **A role's users may be past page 1.** The search box never searches by role, so `findUserRowByRole()` falls back to the Roles filter, then re-finds the row by email search before probing it.
+- **Notes are easy to miss.** They are not a tab: the drawer opens from an icon-only button in the patient header (`aria-label="Show All Notes"`, beside "Report"), and the per-note Edit/Delete controls are icon-only and hover-only. Because nothing labels them, `noteActions()` identifies them by activating each and reading what appears (delete-confirmation vs inline editor), then always dismissing ("Keep It" / "Cancel") — and the scenario asserts afterwards that every note is still there.
+- **One tagged `Examples` block per role.** `@support-staff` runs today; the other ten carry `@role-pending`, which `cucumber.js` excludes by default because each block is a full live lifecycle. Switch one on with its own tag: `npm test -- --tags "@executive-admin"`.
+
 ### Validation assertions
 
 Several `Then` steps assert "validation occurred" disjunctively — e.g. `a validation message should be displayed for the email field` passes if **either** an inline helper-text error is visible **or** the submit button is disabled. This is intentional: different MUI form states surface validation differently, and both are acceptable feedback. Keep this pattern when adding similar steps.

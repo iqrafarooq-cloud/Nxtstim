@@ -500,6 +500,40 @@ class AdminUsersPage extends BasePage {
     return this.page.getByRole('menuitem', { name: /Mark as Inactive/i }).first();
   }
 
+  viewDetailsMenuItem() {
+    return this.page.getByRole('menuitem', { name: /View Details/i }).first();
+  }
+
+  /** Row 3-dot → "View Details". Opens the user detail panel/page. */
+  async openUserDetails(userId) {
+    await this.openRowActionsById(userId);
+    await this.viewDetailsMenuItem().click();
+    await this.page.waitForTimeout(800);
+  }
+
+  /** True if the detail view rendered (panel/dialog or a /users/<id> route). */
+  async isUserDetailsOpen(userId) {
+    if (/\/users\/[^/]+/i.test(await this.getCurrentUrl())) return true;
+    const panel = this.page
+      .locator('[role="dialog"], [data-testid="user-details"], aside, [class*="drawer" i]')
+      .filter({ hasText: userId ? new RegExp(String(userId)) : /./ })
+      .first();
+    return await this.isVisible(panel);
+  }
+
+  /** True if the row 3-dot menu exposes the given action (for RBAC visibility). */
+  async isRowMenuActionAvailable(userId, actionRe) {
+    try {
+      await this.openRowActionsById(userId);
+    } catch {
+      return false;
+    }
+    const item = this.page.getByRole('menuitem', { name: actionRe }).first();
+    const visible = await this.isVisible(item);
+    await this.page.keyboard.press('Escape').catch(() => {});
+    return visible;
+  }
+
   confirmDialog() {
     return this.page.getByRole('dialog').filter({ hasText: /Mark User as Inactive/i }).first();
   }

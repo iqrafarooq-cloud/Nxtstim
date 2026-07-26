@@ -37,11 +37,12 @@ function inactiveBase() {
 }
 
 /**
- * A unique, deliverable alias per run: inactive+<base36 time><rand>@domain.
- * Strips any existing +tag from INACTIVE_EMAIL so re-tagging is idempotent.
+ * A unique, deliverable alias per run: <root>+<base36 time><rand>@domain.
+ * Strips any existing +tag from the base so re-tagging is idempotent. Pass a
+ * base (e.g. USERS_EMAIL) to tag a different recipient; defaults to INACTIVE_EMAIL.
  */
-function uniqueEmail() {
-  const [local, domain] = inactiveBase().split('@');
+function uniqueEmail(base) {
+  const [local, domain] = (base || inactiveBase()).split('@');
   const root = local.split('+')[0];
   const suffix = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   return `${root}+${suffix}@${domain}`;
@@ -109,10 +110,17 @@ async function completeMfaChallenge(world, email, sentAfter) {
   await world.page.waitForTimeout(500);
 
   if (!(await mfa.isEmailChallenge())) {
+    // Authenticator (TOTP) challenge: reuse the standalone TOTP self-healer,
+    // which derives a code from the secret in artifacts/mfa/totp-secret.txt.
+    // Requires that secret to belong to the admin account (capture it via the
+    // MFA enable flow run as the admin, or store the admin's base32 secret).
+    const mfaChallenge = require('./mfaChallenge');
+    const acted = await mfaChallenge.completeLoginMfaChallengeIfPresent(world);
+    if (acted) return true;
     throw new Error(
-      'Admin MFA challenge is not the email variant — cannot supply an ' +
-      'authenticator (TOTP) code automatically. Switch the admin account to ' +
-      'Email Verification MFA (or disable MFA) for this suite.'
+      'Admin MFA challenge is not the email variant and no usable TOTP secret ' +
+      'was available. Switch the admin account to Email Verification MFA, or ' +
+      'store the admin\'s Authenticator secret in artifacts/mfa/totp-secret.txt.'
     );
   }
 
@@ -218,17 +226,23 @@ async function isAccountInactive(email, password) {
 
 // ---- Orchestration -------------------------------------------------------
 
-/** Create + activate a user and leave them ACTIVE (no inactivation, not cached). */
-async function provisionActiveUser(world) {
-  const email = uniqueEmail();
+/**
+ * Create + activate a user and leave them ACTIVE (no inactivation, not cached).
+ * Opts (all optional): { role, base, firstName, lastName } — `base` tags a
+ * different recipient (e.g. USERS_EMAIL) so the User/Role suites don't collide
+ * with the Inactive suite's alias. Returns { email, password, userId, role }.
+ */
+async function provisionActiveUser(world, opts = {}) {
+  const { role = 'Monitoring Admin', base, firstName, lastName } = opts;
+  const email = uniqueEmail(base);
   const password = generatePassword();
   const createdAfter = Date.now() - 5000;
 
   await ensureAdminLoggedIn(world);
-  await createPendingUser(world, { email });
+  await createPendingUser(world, { email, role, firstName, lastName });
   await activateWithOtp(world, email, password, createdAfter);
   const userId = await resolveUserId(world, email);
-  return { email, password, userId };
+  return { email, password, userId, role };
 }
 
 /** Run the full create → activate → inactivate flow; cache and return the user. */

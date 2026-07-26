@@ -50,7 +50,12 @@ const inactiveUserFlow = require('./inactiveUserFlow');
 // text on the current page, which is reliable on the small Suspended tab.
 const ACCOUNTS = Object.freeze({
   'change-password': { emailKey: 'CHGPWD_UI_EMAIL', passwordKey: 'CHGPWD_UI_PASSWORD', idKey: 'CHGPWD_UI_USER_ID' },
-  'forgot-password': { emailKey: 'TEST_USER_EMAIL', passwordKey: 'TEST_USER_PASSWORD', idKey: 'TEST_USER_ID' }
+  'forgot-password': { emailKey: 'TEST_USER_EMAIL', passwordKey: 'TEST_USER_PASSWORD', idKey: 'TEST_USER_ID' },
+  // MFA scenarios log in with the same TEST_USER_* account as Forgot Password,
+  // so the healer recovers it identically. An MFA challenge on the login probe
+  // still reports as Active (see detectStatus), so an MFA-enabled account is
+  // never mistaken for a broken one.
+  'mfa': { emailKey: 'TEST_USER_EMAIL', passwordKey: 'TEST_USER_PASSWORD', idKey: 'TEST_USER_ID' }
 });
 
 const MAX_RECOVERY_ATTEMPTS = 2;

@@ -9,10 +9,11 @@
     "test:clinics": "node scripts/run-tests.js features/clinics/ --tags \"@clinics and not @known-issue\"",
     "test:authorization": "node scripts/run-tests.js features/authorization/",
     "test:authorization:ui": "node scripts/run-tests.js features/authorization/ --tags \"@ui and not @manual\"",
-    "test:manual": "node scripts/run-tests.js --tags @manual",
-    "test:known-issues": "node scripts/run-tests.js --tags @known-issue",
+    "test:manual": "cross-env CUCUMBER_TAGS=@manual node scripts/run-tests.js",
+    "test:known-issues": "cross-env CUCUMBER_TAGS=@known-issue node scripts/run-tests.js",
     "test:headed": "cross-env HEADED=true node scripts/run-tests.js",
-    "test:report": "node scripts/generate-cucumber-report.js"
+    "test:report": "node scripts/generate-cucumber-report.js",
+    "test:users": "node scripts/run-tests.js features/UserManagement/User.feature"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.0.0",

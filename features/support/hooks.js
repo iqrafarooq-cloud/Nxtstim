@@ -14,6 +14,11 @@ setDefaultTimeout(60 * 1000);
 
 let browser;
 
+// Static assets are served from a memory + disk cache instead of being
+// re-downloaded once per scenario — see assetCache.js for the measurements that
+// made this necessary.
+const assetCache = require('./assetCache');
+
 BeforeAll(async function () {
   const headed = process.env.HEADED !== 'false';
   browser = await chromium.launch({
@@ -31,6 +36,7 @@ Before(async function () {
     // which requires explicit clipboard permission in headless/automated Chromium.
     permissions: ['clipboard-read', 'clipboard-write']
   });
+  await assetCache.install(this.context);
   // Open the default tab through the world so `this.page` and `this.pages`
   // stay in sync with the multi-tab registry (admin/supervisor/etc.).
   const defaultPage = await this.context.newPage();
@@ -62,6 +68,7 @@ function accountKeyForScenario(scenario) {
   const uri = (scenario && scenario.pickle && scenario.pickle.uri) || '';
   if (/ChangePassword/i.test(uri)) return 'change-password';
   if (/ForgotPassword/i.test(uri)) return 'forgot-password';
+  if (/MFA/i.test(uri)) return 'mfa';
   return null;
 }
 

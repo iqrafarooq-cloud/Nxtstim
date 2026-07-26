@@ -13,6 +13,8 @@ const { MfaPage }            = require('../pages/MfaPage');
 const { ClinicsPage }        = require('../pages/ClinicsPage');
 const { AddClinicModal }     = require('../pages/AddClinicModal');
 const { ClinicDetailPage }   = require('../pages/ClinicDetailPage');
+const { UsersPage }          = require('../pages/UsersPage');
+const { PermissionsPage }    = require('../pages/PermissionsPage');
 
 /**
  * CustomWorld — per-scenario context shared across step definitions.
@@ -57,7 +59,9 @@ class CustomWorld extends World {
       mfa:                 new MfaPage(page),
       clinics:             new ClinicsPage(page),
       addClinic:           new AddClinicModal(page),
-      clinicDetail:        new ClinicDetailPage(page)
+      clinicDetail:        new ClinicDetailPage(page),
+      users:               new UsersPage(page),
+      permissions:         new PermissionsPage(page)
     };
   }
 

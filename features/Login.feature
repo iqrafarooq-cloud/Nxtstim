@@ -1,8 +1,4 @@
 Feature: User Authentication - Login
-  As a registered user
-  I want to log in to the NXTSTIM application
-  So that I can securely access my account
-
   Background:
     Given the user is on the login page
 
