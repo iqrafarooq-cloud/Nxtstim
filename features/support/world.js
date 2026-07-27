@@ -14,6 +14,7 @@ const { ClinicsPage }        = require('../pages/ClinicsPage');
 const { AddClinicModal }     = require('../pages/AddClinicModal');
 const { ClinicDetailPage }   = require('../pages/ClinicDetailPage');
 const { UsersPage }          = require('../pages/UsersPage');
+const { RolesPage }          = require('../pages/RolesPage');
 const { PermissionsPage }    = require('../pages/PermissionsPage');
 
 /**
@@ -61,6 +62,7 @@ class CustomWorld extends World {
       addClinic:           new AddClinicModal(page),
       clinicDetail:        new ClinicDetailPage(page),
       users:               new UsersPage(page),
+      roles:               new RolesPage(page),
       permissions:         new PermissionsPage(page)
     };
   }

@@ -1589,6 +1589,37 @@ class UsersPage extends BasePage {
     return await this.isVisible(this.dialog());
   }
 
+  /**
+   * The wizard's state read straight off the DOM, for use while something else
+   * is layered on top of it.
+   *
+   * Needed because MUI marks background content `aria-hidden` whenever a modal
+   * opens over it — the "Create A Role" drawer and the role popover portal both
+   * do this. An aria-hidden element is not in the accessibility tree, so
+   * `getByRole('dialog')` stops matching the wizard and isDialogOpen() /
+   * dialogText() / stepCounter() report it as gone (or hang for their full
+   * timeout) even though it is still mounted and painted underneath.
+   *
+   * Returns { mounted, painted, obscured, counter: {current,total}|null, steps }.
+   */
+  async wizardSnapshot() {
+    return await this.page.evaluate(() => {
+      const d = document.querySelector('[role="dialog"], .MuiDialog-paper');
+      if (!d) return { mounted: false, painted: false, obscured: false, counter: null, steps: [] };
+      const rect = d.getBoundingClientRect();
+      const text = d.innerText || '';
+      const m = text.match(/Step\s+(\d+)\s*\/\s*(\d+)/i);
+      return {
+        mounted: true,
+        painted: rect.width > 0 && rect.height > 0,
+        // true while a drawer/popover portal is layered over the wizard
+        obscured: !!d.closest('[aria-hidden="true"]'),
+        counter: m ? { current: Number(m[1]), total: Number(m[2]) } : null,
+        steps: ['Role Selection', 'Basic Details', 'Permissions'].filter((n) => text.includes(n))
+      };
+    });
+  }
+
   async closeDialog() {
     await this.dialog().locator('.close-btn').first().click();
     await this.dialog().waitFor({ state: 'hidden', timeout: 10000 });
