@@ -1,4 +1,4 @@
-@NXT-2001 @RolesManagement @UserFlow
+ @RolesManagement @UserFlow
 Feature: Roles Tab
 
   Background:

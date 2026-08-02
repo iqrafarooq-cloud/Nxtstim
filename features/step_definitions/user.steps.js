@@ -2297,9 +2297,10 @@ When('I submit the new role', SLOW, async function () {
   s(this).lastToast = await this.pages.users.captureToast();
 });
 
-When('I cancel the Create A Role drawer', async function () {
-  await this.pages.users.cancelNewRole();
-});
+// NOTE: 'I cancel the Create A Role drawer' and 'I select the new role from the
+// Role dropdown' live in inline-role.steps.js — that file drives the drawer
+// through the RolesPage POM, which is what User.feature's @inline-role
+// scenarios expect. Defining them here too made every such scenario ambiguous.
 
 /**
  * "Not created" in the repo's disjunctive sense: either the drawer refused to
@@ -2678,15 +2679,6 @@ Then('the new user should carry both the {string} and {string} roles', SLOW, asy
 // =========================================================================
 // Create A Role drawer — the role it creates is usable straight away
 // =========================================================================
-
-When('I select the new role from the Role dropdown', SLOW, async function () {
-  const users = this.pages.users;
-  const role = s(this).newRole;
-  expect(role, 'no role was created earlier in this scenario').toBeTruthy();
-  await users.dismissPopover();
-  await users.selectRoles(role);
-  state(this).roles = [role];
-});
 
 When('I make clinic assignment part of the role', async function () {
   await this.pages.users.fillNewRole({ clinicAssignment: true });

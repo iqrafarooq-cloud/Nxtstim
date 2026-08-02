@@ -1,18 +1,5 @@
 node_modules/
-reports/
-playwright-report/
-test-results/
-artifacts/
-.env
-.env.local
-*.log
-.DS_Store
-.claude/
-.vscode/
-.CLAUDE.md/
-.scripts/
-.cucumber.changepassword.tmp.js/
-.user.json/
+
 
 
 

@@ -203,7 +203,7 @@ Then('the new role should not exist on the Roles tab', SLOW, async function () {
  * Best-effort by design: a cleanup failure is logged, never thrown, so it
  * cannot turn a passing scenario red or mask a failing one.
  */
-After({ tags: '@inline-role' }, SLOW, async function () {
+After({ tags: '@inline-role', ...SLOW }, async function () {
   const state = this.ir;
   if (!state || !state.created || !state.roleName) return;
   try {
